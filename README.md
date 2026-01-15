@@ -1,1 +1,1 @@
-# PyMOL_Tau_Visualisation
+# PyMOL Tau Visualisation
