@@ -4,7 +4,14 @@ PyMOL scripts that produce publication-quality, ray-traced 3D figures of the pro
 
 ## What this shows
 
-Tau is a protein that normally binds to microtubules, the structural "rails" inside nerve cells. In Alzheimer's disease, tau and amyloid-beta clump together into insoluble fibres. These scripts render 3D models of these proteins, with the functional regions of tau shown in different colours, so that their shape and organisation can be understood at a glance.
+Tau is a neuronal protein that binds to microtubules, components of the cytoskeleton that support axonal transport. In Alzheimer's disease, tau and amyloid-beta aggregate into insoluble fibrils. These scripts render 3D models of these proteins, with the functional regions of tau shown in different colours, so that their structure and organisation can be understood at a glance.
+
+## Features
+
+- 3D rendering of tau in different states (microtubule-bound, free, aggregated, paired helical filaments) and of amyloid-beta fibrils
+- Consistent colouring of tau domains across all figures
+- Mapping of per-residue data (electrostatic potential, disorder values) onto the protein surface
+- Fixed camera views and rendering settings, so that figures can be reproduced exactly
 
 ## Scripts
 
@@ -44,12 +51,6 @@ Before running a script, please note the following:
 - `Figure01a` expects the tau and tubulin objects to be loaded in the session already. `Figure02b` expects the APBS plugin to have been run first, so that the `prepared01` and `apbs_ramp01` objects exist.
 
 Each script sets a fixed camera view, ray-traces the scene with a transparent background and saves a PNG image at 300 dpi.
-
-## Skills demonstrated
-
-- Structural visualisation of proteins and protein assemblies
-- PyMOL scripting, including embedded Python for mapping per-residue data onto a structure
-- Reproducible figure generation with fixed views, colour schemes and rendering settings
 
 ## Used in publications
 
