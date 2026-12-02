@@ -51,6 +51,14 @@ Each script sets a fixed camera view, ray-traces the scene with a transparent ba
 - PyMOL scripting, including embedded Python for mapping per-residue data onto a structure
 - Reproducible figure generation with fixed views, colour schemes and rendering settings
 
+## Used in publications
+
+- Brandt R, Trushina NI, Bakota L (2020). Much More Than a Cytoskeletal Protein: Physiological and Pathological Functions of the Non-microtubule Binding Region of Tau. *Frontiers in Neurology* 11. https://doi.org/10.3389/fneur.2020.590059 (open access, CC BY).
+- Conze C, Trushina NI, Brandt R (2023). Live Cell Imaging zeigt, wie Tau den axonalen Transport ausbremst. *BIOspektrum* 29(4):365–368. https://doi.org/10.1007/s12268-023-1958-z (open access, CC BY 4.0).
+- Bakota L, Tulva K, Trushina NI, Brandt R (2026). Beyond microtubule regulation: the multifaceted roles of tau in neuronal function and dysfunction. *Translational Psychiatry* 16:223. https://doi.org/10.1038/s41398-026-03947-1 (open access, CC BY-NC-ND 4.0).
+
+If you use these scripts or figures, please cite the relevant article.
+
 ## Licence
 
 The code is released under the MIT licence (see [LICENSE](LICENSE)).
