@@ -1,0 +1,84 @@
+"""Free (unbound) full-length tau (hTau441) shown as a surface, coloured by domain.
+
+How to run, from inside PyMOL:
+    File > Run Script...  and choose this file
+    or type:  run scripts/Figure02a_tau_free_domain_colors.py
+
+Input:  data/hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL.pdb
+Output: figures/Figure_02a.png (ray-traced, transparent background)
+        or figures/Figure_02a_publication_view.png if USE_PUBLICATION_VIEW is True
+"""
+import os
+from pymol import cmd
+
+# === Options ===
+# False: alternative single-tau view (default)
+# True:  view used for the published figure (Translational Psychiatry 2026, Fig. 2)
+USE_PUBLICATION_VIEW = False
+
+# === Paths and files ===
+# Repository folder = parent of the 'scripts' folder
+# (PyMOL's 'run' stores the script path in __script__)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(globals().get("__script__") or __file__))
+REPO = os.path.dirname(SCRIPT_DIR)
+MODEL = os.path.join(REPO, "data", "hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL.pdb")
+OUT_DIR = os.path.join(REPO, "figures")
+OUT_PNG = os.path.join(OUT_DIR, "Figure_02a_publication_view.png" if USE_PUBLICATION_VIEW else "Figure_02a.png")
+
+# === Start from an empty session and define custom colours ===
+cmd.reinitialize()
+cmd.set_color("good_green", [70 / 255.0, 124 / 255.0, 41 / 255.0])
+cmd.set_color("good_blue", [35 / 255.0, 78 / 255.0, 135 / 255.0])
+
+# === Load the structure ===
+cmd.load(MODEL, "tau")
+
+# === Define tau domains (residue numbers of hTau441) ===
+cmd.select("nterm", "tau and resi 1-171")    # N-terminal region
+cmd.select("PRR", "tau and resi 172-243")    # proline-rich region
+cmd.select("MBR", "tau and resi 244-368")    # microtubule-binding region
+cmd.select("cterm", "tau and resi 369-442")  # C-terminal region
+
+# === Representation ===
+cmd.hide("everything")
+cmd.show("surface", "tau")
+
+# === Apply colours ===
+cmd.color("good_green", "nterm")
+cmd.color("grey70", "PRR")
+cmd.color("good_blue", "MBR")
+cmd.color("grey70", "cterm")
+cmd.deselect()
+
+# === Set view ===
+# Publication view: the camera used for Fig. 2 in Bakota et al. (2026),
+# Translational Psychiatry, https://doi.org/10.1038/s41398-026-03947-1
+PUBLICATION_VIEW = (
+     0.123416334,    0.978607059,    0.164581403,
+    -0.105858341,    0.177883059,   -0.978338480,
+    -0.986683965,    0.103321500,    0.125550479,
+    -0.002059542,    0.000939846, -780.456359863,
+   -23.169580460,   23.090576172, -164.663131714,
+   292.151916504, 1268.747802734,  -20.000000000)
+
+# Alternative view (default), different from the published figure
+ALTERNATIVE_VIEW = (
+    -0.113730699,    0.607890785,    0.785822630,
+    -0.009250235,    0.790269911,   -0.612677574,
+    -0.993455231,   -0.076949559,   -0.084254086,
+    -0.002796844,    0.000466377, -532.140869141,
+   -15.010372162,   -8.879043579, -174.976226807,
+   392.536224365,  671.856994629,  -20.000000000)
+
+cmd.set_view(PUBLICATION_VIEW if USE_PUBLICATION_VIEW else ALTERNATIVE_VIEW)
+
+# === Render and save ===
+cmd.bg_color("white")
+cmd.set("ray_opaque_background", 0)  # transparent background in the PNG
+cmd.set("ray_trace_fog", 1)
+cmd.set("ambient", 0.3)
+cmd.set("spec_count", 3)
+os.makedirs(OUT_DIR, exist_ok=True)
+cmd.ray(1400, 870)
+cmd.png(OUT_PNG, dpi=300)
+print("Saved image to", OUT_PNG)
