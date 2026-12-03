@@ -172,3 +172,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Proprietary PyMOL sessions: local use only, never commit
+*.pse
