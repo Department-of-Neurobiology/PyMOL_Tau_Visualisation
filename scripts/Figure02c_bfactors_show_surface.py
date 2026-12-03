@@ -1,100 +1,107 @@
-# === Define custom colors ===
-set_color pastel_orange = [218/255.0, 118/255.0, 53/255.0]
-set_color pastel_orange_light = [219/255.0, 153/255.0, 90/255.0]
+"""Free full-length tau (hTau441) shown as a surface, coloured by predicted
+disorder (IUPred2A): light to dark purple for low to high disorder.
+The proline-rich and C-terminal regions are shown in grey.
 
-set_color good_green = [70/255.0, 124/255.0, 41/255.0]
-set_color good_blue = [35/255.0, 78/255.0, 135/255.0]
-set_color good_blue_light = [150/255.0, 165/255.0, 185/255.0]
+How it works: the per-residue disorder values are written into the B-factor
+column of the alpha-carbon atoms, the alpha carbons are coloured by these
+values, and a ramp with the colour -1 ("use the atom colour") transfers the
+alpha-carbon colours onto the surface.
 
-set_color custom_middle = [150/255.0, 122/255.0, 184/255.0]
-set_color custom_dark = [89/255.0, 64/255.0, 119/255.0]
-cmd.set_color("custom_middle", [150/255.0, 122/255.0, 184/255.0])
-cmd.set_color("custom_dark", [89/255.0, 64/255.0, 119/255.0])
+How to run, from inside PyMOL:
+    File > Run Script...  and choose this file
+    or type:  run scripts/Figure02c_bfactors_show_surface.py
+
+Input:  data/hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL.pdb
+        data/disorder_bfactors.txt (one value per residue, residues 1-441 in order)
+Output: figures/Figure_02c.png (ray-traced, transparent background)
+        or figures/Figure_02c_publication_view.png if USE_PUBLICATION_VIEW is True
+"""
+import os
+from pymol import cmd
+
+# === Options ===
+# False: alternative view (default), the same as in Figure02a
+# True:  view used for the published figure (Translational Psychiatry 2026, Fig. 3B)
+USE_PUBLICATION_VIEW = False
 
 # === Paths and files ===
-load C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL.pdb
+# Repository folder = parent of the 'scripts' folder
+# (PyMOL's 'run' stores the script path in __script__)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(globals().get("__script__") or __file__))
+REPO = os.path.dirname(SCRIPT_DIR)
+MODEL = os.path.join(REPO, "data", "hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL.pdb")
+DISORDER = os.path.join(REPO, "data", "disorder_bfactors.txt")
+OUT_DIR = os.path.join(REPO, "figures")
+OUT_PNG = os.path.join(OUT_DIR, "Figure_02c_publication_view.png" if USE_PUBLICATION_VIEW else "Figure_02c.png")
 
+# === Start from an empty session and define custom colours ===
+cmd.reinitialize()
+cmd.set_color("custom_middle", [150 / 255.0, 122 / 255.0, 184 / 255.0])
+cmd.set_color("custom_dark", [89 / 255.0, 64 / 255.0, 119 / 255.0])
 
+# === Load the structure ===
+cmd.load(MODEL, "tau")
 
-# Reassigning B-Factors and Coloring
-# It is commonplace to replace the B-Factor column of a protein with some other biochemical property at that residue, observed from some calculation or experiment. PyMOL can easily reassign the B-Factors and color them, too. The following example will load a protein, set ALL it's B Factors to "0", read in a list of properties for each alpha carbon in the proteins, assign those new values as the B-Factor values and color by the new values. This example is possible because commands PyMOL does not recognize are passed to the Python interpreter --- a very powerful tool. 
-# open the file of new values (just 1 column of numbers, one for each alpha carbon)
-inFile = open(r"C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\pymol_scripts\disorder_bfactors.txt", 'r')
-# create the global, stored array
-stored.newB = []
-# read the new B factors from file
-for line in inFile.readlines(): stored.newB.append( float(line) )
-# close the input file
-inFile.close()
-# clear out the old B Factors
-alter hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL, b=0.0
-# update the B Factors with new properties
-alter hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and n. CA, b=stored.newB.pop(0)
-# color the protein based on the new B Factors of the alpha carbons
-# cmd.spectrum("b", "grey90_grey_grey10","hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and n. CA")
+# === Write the disorder values into the B-factor column ===
+with open(DISORDER) as f:
+    disorder = [float(line) for line in f if line.strip()]
+cmd.alter("tau", "b=0.0")
+cmd.alter("tau and name CA", "b=values.pop(0)", space={"values": disorder})
 
-cmd.spectrum("b", "grey90 custom_middle custom_dark", "hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and n. CA")
+# Colour the alpha carbons by disorder: light grey (low) to dark purple (high)
+cmd.spectrum("b", "grey90 custom_middle custom_dark", "tau and name CA")
 
+# === Transfer the alpha-carbon colours onto the surface ===
+cmd.create("ca_obj", "tau and name CA")
+cmd.ramp_new("ramp_obj", "ca_obj", [0, 10], "[-1, -1, 0]")
+cmd.set("surface_color", "ramp_obj", "tau")
 
+# === Define tau domains (residue numbers of hTau441) ===
+cmd.select("nterm", "tau and resi 1-171")    # N-terminal region
+cmd.select("PRR", "tau and resi 172-243")    # proline-rich region
+cmd.select("MBR", "tau and resi 244-368")    # microtubule-binding region
+cmd.select("cterm", "tau and resi 369-442")  # C-terminal region
 
-# === Define selections ===
-select nterm, resi 1-171
-select PRR, resi 172-243
-select MBR, resi 244-368
-select cterm, resi 369-442
+# Proline-rich and C-terminal regions in grey
+cmd.set("surface_color", "grey70", "PRR")
+cmd.set("surface_color", "grey70", "cterm")
+cmd.deselect()
 
-# === General settings ===
-hide all
-# toggle surface, met
-show surface, all
-# show mesh, binding_site
+# === Representation ===
+cmd.hide("everything")
+cmd.show("surface", "tau")
+cmd.disable("ca_obj")    # helper object, not shown
+cmd.disable("ramp_obj")  # hide the colour-scale bar
 
-# Set transparency if needed
-# set transparency, 0.2, tau_core
-# set mesh_width, 0.5, binding_site
+# === Set view ===
+# Publication view: the camera used for Fig. 3B in Bakota et al. (2026),
+# Translational Psychiatry, https://doi.org/10.1038/s41398-026-03947-1
+PUBLICATION_VIEW = (
+     0.123416334,    0.978607059,    0.164581403,
+    -0.105858341,    0.177883059,   -0.978338480,
+    -0.986683965,    0.103321500,    0.125550479,
+    -0.002059542,    0.000939846, -780.456359863,
+   -23.169580460,   23.090576172, -164.663131714,
+   292.151916504, 1268.747802734,  -20.000000000)
 
-create ca_obj, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and name ca 
-ramp_new ramp_obj, ca_obj, [0, 10], [-1, -1, 0]
-set surface_color, ramp_obj, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL
-hide all
-show surface
+# Alternative view (default), the same as in Figure02a
+ALTERNATIVE_VIEW = (
+    -0.113730699,    0.607890785,    0.785822630,
+    -0.009250235,    0.790269911,   -0.612677574,
+    -0.993455231,   -0.076949559,   -0.084254086,
+    -0.004365712,    0.000008106, -712.599182129,
+   -13.375249863,   -8.359282494, -163.349060059,
+   572.981140137,  852.302062988,  -20.000000000)
 
-# === Apply colors ===
-# color good_blue_light, PRR
-# color good_blue_light, cterm
-set surface_color, grey70, PRR
-set surface_color, grey70, cterm
+cmd.set_view(PUBLICATION_VIEW if USE_PUBLICATION_VIEW else ALTERNATIVE_VIEW)
 
-# === Set view, background, etc. ===
-zoom all
-center all   
-zoom all, -60
-
-# Single tau
-set_view (\
-     0.189049765,    0.773191392,    0.605333507,\
-     0.411342233,    0.497401655,   -0.763797760,\
-    -0.891654491,    0.393392503,   -0.224010020,\
-    -0.002041290,    0.000169665, -667.888549805,\
-   -21.664424896,   24.457353592, -165.326232910,\
-   179.599609375, 1156.195312500,  -20.000000000 )
-
-# === Render ===
-bg_color white
-set ray_opaque_background, 0
-# or off
-# set antialias, 2
-# set ray_trace_mode, 0
-set ray_trace_fog = 1
-set ambient, 0.3
-set spec_count, 3
-ray 1400, 870
-
-# the ramp has to be hidden manually - ?
-
-png C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\20250406_extra_figures_RB\Figure_02c.png, dpi=300
-
-# Color the protein based on the new B Factors of the alpha carbons
-# cmd.spectrum("b", "grey90_grey_grey10","hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and n. CA")
-# Or 
-# cmd.spectrumany count, lightgray gray darkgray,hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and n. CA
+# === Render and save ===
+cmd.bg_color("white")
+cmd.set("ray_opaque_background", 0)  # transparent background in the PNG
+cmd.set("ray_trace_fog", 1)
+cmd.set("ambient", 0.3)
+cmd.set("spec_count", 3)
+os.makedirs(OUT_DIR, exist_ok=True)
+cmd.ray(1400, 870)
+cmd.png(OUT_PNG, dpi=300)
+print("Saved image to", OUT_PNG)

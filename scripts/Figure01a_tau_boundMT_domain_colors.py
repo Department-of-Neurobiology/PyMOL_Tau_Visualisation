@@ -1,117 +1,135 @@
-# === Define custom colors ===
-set_color pastel_orange = [218/255.0, 118/255.0, 53/255.0]
-set_color pastel_orange_light = [219/255.0, 153/255.0, 90/255.0]
-set_color vanilla = [240/255.0, 240/255.0, 220/255.0]
-# old [214/255.0, 212/255.0, 160/255.0]
+"""Full-length tau (hTau441) bound to a microtubule protofilament, shown as
+surfaces: tau coloured by domain, alpha-tubulin in deep teal and beta-tubulin
+in teal on a pale cyan microtubule (publication view: orange, light orange
+and light yellow, as in the published figure).
 
-set_color good_green = [70/255.0, 124/255.0, 41/255.0]
-set_color good_blue = [35/255.0, 78/255.0, 135/255.0]
-set_color good_blue_light = [150/255.0, 165/255.0, 185/255.0]
+Requires the PyMOL session private/fll_with_moved_free.pse, which contains the
+tau-microtubule model. This model is NOT publicly available, so the session is
+not part of the repository and this script only runs where it is present.
+
+How to run, from inside PyMOL:
+    File > Run Script...  and choose this file
+    or type:  run scripts/Figure01a_tau_boundMT_domain_colors.py
+
+Input:  private/fll_with_moved_free.pse (not in the repository)
+Output: figures/Figure_01a.png (ray-traced, transparent background)
+        or figures/Figure_01a_publication_view.png if USE_PUBLICATION_VIEW is True
+"""
+import os
+from pymol import cmd
+
+# === Options ===
+# False: alternative view with teal tubulin (default)
+# True:  view and original orange tubulin colours of the published figure
+#        (Translational Psychiatry 2026, Fig. 2)
+USE_PUBLICATION_VIEW = False
+
+# False: only build the scene in PyMOL (fast)
+# True:  also ray-trace and save the image (slow: large model, 3000 x 2610 pixels)
+RENDER = False
 
 # === Paths and files ===
-# load C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL.pdb
+# Repository folder = parent of the 'scripts' folder
+# (PyMOL's 'run' stores the script path in __script__)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(globals().get("__script__") or __file__))
+REPO = os.path.dirname(SCRIPT_DIR)
+SESSION = os.path.join(REPO, "private", "fll_with_moved_free.pse")
+OUT_DIR = os.path.join(REPO, "figures")
+OUT_PNG = os.path.join(OUT_DIR, "Figure_01a_publication_view.png" if USE_PUBLICATION_VIEW else "Figure_01a.png")
 
-# === General settings ===
-hide all
-show surface, all
-color vanilla, all
-set transparency, 0.0, all
-# IMPORTANT not working
-hide surface, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_4
-hide surface, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_5
-# show mesh, binding_site
+if not os.path.isfile(SESSION):
+    raise FileNotFoundError(
+        "Session file not found: %s\n"
+        "Figure01a needs the tau-microtubule model, which is not publicly available." % SESSION)
 
-# Set transparency if needed
-# set transparency, 0.2, tau_core
-# set mesh_width, 0.5, binding_site
+# Object names in the session
+TAU = "hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL"  # tau bound to the microtubule
+TAU_FREE = TAU + "_2"                                                      # free tau
+TAU_COPY = TAU + "_Copy"                                                   # copy of part of the bound tau
 
-# === Define selections ===
-select nterm_free, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_2 and resi 1-171
-select nterm, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and resi 1-171
+# === Load the session (replaces the current PyMOL session) ===
+cmd.load(SESSION)
 
-select PRR_free, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_2 and resi 172-243
-select PRR, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and resi 172-243
+# === Define custom colours (after loading, so the session cannot override them) ===
+cmd.set_color("pastel_orange", [218 / 255.0, 118 / 255.0, 53 / 255.0])
+cmd.set_color("pastel_orange_light", [219 / 255.0, 153 / 255.0, 90 / 255.0])
+cmd.set_color("vanilla", [240 / 255.0, 240 / 255.0, 220 / 255.0])
+cmd.set_color("good_green", [70 / 255.0, 124 / 255.0, 41 / 255.0])
+cmd.set_color("good_blue", [35 / 255.0, 78 / 255.0, 135 / 255.0])
 
-select MBR_free, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_2 and resi 244-368
-select MBR_my, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_Copy and resi 244-368
-select MBR_my_2, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL and resi 244-368
-select MBR_full_my, R1 or R2 or R3 or R4 or MBR_my or missing
+# Tubulin colours: (rest of the microtubule, alpha-tubulin, beta-tubulin)
+if USE_PUBLICATION_VIEW:
+    TUBULIN_COLOURS = ("vanilla", "pastel_orange", "pastel_orange_light")  # original: light yellow, orange, light orange
+else:
+    TUBULIN_COLOURS = ("palecyan", "deepteal", "teal")
+BASE_COLOUR, ALPHA_COLOUR, BETA_COLOUR = TUBULIN_COLOURS
 
-select cterm_free, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_2 and resi 369-442
-select cterm, hTau441wt_state_5_from_modified_pdb_version_with_sidechain_SCWRL_Copy and resi 369-442
+# === Representation ===
+cmd.hide("everything")
+cmd.show("surface", "all")
+cmd.color(BASE_COLOUR, "all")
+cmd.set("transparency", 0.0)
 
-# === Apply colors ===
-color good_green, nterm or NTR_free
+# === Define tau domains (residue numbers of hTau441) ===
+cmd.select("nterm_free", TAU_FREE + " and resi 1-171")
+cmd.select("nterm", TAU + " and resi 1-171")
+cmd.select("PRR_free", TAU_FREE + " and resi 172-243")
+cmd.select("PRR", TAU + " and resi 172-243")
+cmd.select("MBR_free", TAU_FREE + " and resi 244-368")
+cmd.select("MBR_my", TAU_COPY + " and resi 244-368")
+cmd.select("MBR_my_2", TAU + " and resi 244-368")
+# R1-R4 (repeats) and 'missing' are selections stored in the session
+cmd.select("MBR_full_my", "R1 or R2 or R3 or R4 or MBR_my or missing")
+cmd.select("cterm_free", TAU_FREE + " and resi 369-442")
+cmd.select("cterm", TAU_COPY + " and resi 369-442")
 
-color grey70, PRR or PRR_free
+# === Colour tau by domain ===
+# The order matters: the regions overlap slightly, so later colours win.
+cmd.color("good_green", "nterm or NTR_free")    # NTR_free is stored in the session
+cmd.color("grey70", "PRR or PRR_free")
+cmd.color("good_blue", "MBR_free or MBR_my_2")
+cmd.color("good_blue", "MBR_full_my or MBR_my")
+cmd.color("grey70", "cterm or cterm_free")
 
-color good_blue, MBR_free or MBR_my_2
-color good_blue, MBR_full_my or MBR_my
-# they overlap a bit so first Nterm, set the NTR better in the future
+# === Colour tubulin ===
+# tuba*/tubb* are selections stored in the session
+cmd.select("extratub", "6cvn_0003 and chain A")
+cmd.color(ALPHA_COLOUR, "extratub or tuba2 or tuba5 or tuba8 or tuba10")                  # alpha-tubulin
+cmd.color(BETA_COLOUR, "tubb1 or tubb3 or tubb4 or tubb6 or tubb9 or tubb11 or tubb12")     # beta-tubulin
+cmd.deselect()
 
-color grey70, cterm or cterm_free
+# === Set view ===
+# Publication view: the camera used for Fig. 2 in Bakota et al. (2026),
+# Translational Psychiatry, https://doi.org/10.1038/s41398-026-03947-1
+PUBLICATION_VIEW = (
+    -0.024420783,    0.426329374,   -0.904238939,
+     0.021778747,    0.904518962,    0.425874412,
+     0.999462605,   -0.009292882,   -0.031373940,
+    -0.000890374,   -0.001219359, -737.600585938,
+   342.489837646,  449.322814941,  244.551788330,
+   199.115951538, 1275.964965820,  -49.999996185)
 
+# Alternative view (default), different from the published figure
+ALTERNATIVE_VIEW = (
+     0.094219729,    0.105657086,   -0.989929795,
+    -0.034815934,    0.994092464,    0.102788970,
+     0.994939625,    0.024780896,    0.097341299,
+    -0.000890374,   -0.001219359, -737.600585938,
+   342.489837646,  449.322814941,  244.551788330,
+   199.115951538, 1275.964965820,  -49.999996185)
 
-# === Set tubulin colors ===
-select extratub, 6cvn_0003 and chain A
+cmd.set_view(PUBLICATION_VIEW if USE_PUBLICATION_VIEW else ALTERNATIVE_VIEW)
 
-# Group all alpha-tubulins - pastel_orange
-select orange_group, extratub or tuba2 or tuba5 or tuba8 or tuba10
-color pastel_orange, orange_group
-
-# Group all beta-tubulins - pastel_orange_light 
-select orange_light_group, tubb1 or tubb3 or tubb4 or tubb6 or tubb9 or tubb11 or tubb12
-color pastel_orange_light, orange_light_group
-
-delete orange_group
-delete orange_light_group
-
-# === Set transparency ===
-# # Tau regions
-# set transparency, 0.0, nterm or NTR_free
-# set transparency, 0.0, PRR or PRR_free
-# set transparency, 0.0, MBR_free or MBR_my_2
-# set transparency, 0.0, MBR_full_my or MBR_my
-# set transparency, 0.0, cterm or cterm_free
-# 
-# # Tubulin selections
-# set transparency, 0.0, extratub
-# set transparency, 0.0, tuba2
-# set transparency, 0.0, tubb1
-# set transparency, 0.0, tubb3
-# set transparency, 0.0, tubb4
-# set transparency, 0.0, tuba5
-# set transparency, 0.0, tubb6
-# set transparency, 0.0, tuba7
-# set transparency, 0.0, tuba8
-# set transparency, 0.0, tubb9
-# set transparency, 0.0, tubb11
-# set transparency, 0.0, tuba10
-# set transparency, 0.0, tubb12
-
-# === Set view, background, etc. ===
-zoom all
-center all   
-zoom all, -60
-
-# Scene of full tau
-set_view (\
-    -0.024420783,    0.426329374,   -0.904238939,\
-     0.021778747,    0.904518962,    0.425874412,\
-     0.999462605,   -0.009292882,   -0.031373940,\
-    -0.000890374,   -0.001219359, -737.600585938,\
-   342.489837646,  449.322814941,  244.551788330,\
-   199.115951538, 1275.964965820,  -49.999996185 )
-   
-# === Render ===
-bg_color white
-set ray_opaque_background, 0
-# or off
-# set antialias, 2
-# set ray_trace_mode, 0
-set ray_trace_fog = 1
-set ambient, 0.3
-set spec_count, 3
-ray 3000, 2610
-
-png C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\20250406_extra_figures_RB\Figure_01a.png, dpi=300
+# === Render and save ===
+cmd.bg_color("white")
+cmd.set("ray_opaque_background", 0)  # transparent background in the PNG
+cmd.set("ray_trace_fog", 1)
+cmd.set("ambient", 0.3)
+cmd.set("spec_count", 3)
+if RENDER:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    cmd.ray(3000, 2610)
+    cmd.png(OUT_PNG, dpi=300)
+    print("Saved image to", OUT_PNG)
+else:
+    print("Scene ready. Set RENDER = True to ray-trace and save the image.")

@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='80' viewBox='0 0 900 80' role='img' aria-label='Tau domain map: N-terminal region 1-171, proline-rich region 172-243, microtubule-binding region 244-368, C-terminal region 369-441'>
+<defs><clipPath id='bar'><rect x='10.0' y='10' width='880.0' height='40' rx='4'/></clipPath></defs>
+<g clip-path='url(#bar)'>
+<rect x='10.0' y='10' width='340.2' height='40' fill='#467C29'/>
+<rect x='352.2' y='10' width='141.7' height='40' fill='#B3B3B3'/>
+<rect x='495.9' y='10' width='247.4' height='40' fill='#234E87'/>
+<rect x='745.3' y='10' width='144.7' height='40' fill='#B3B3B3'/>
+</g>
+<text x='180.6' y='35' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='13' font-weight='600' fill='#FFFFFF' text-anchor='middle'>N-terminal region</text>
+<text x='423.1' y='35' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='13' font-weight='600' fill='#1F2328' text-anchor='middle'>Proline-rich region</text>
+<text x='619.6' y='35' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='13' font-weight='600' fill='#FFFFFF' text-anchor='middle'>Microtubule-binding region</text>
+<text x='817.2' y='35' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='13' font-weight='600' fill='#1F2328' text-anchor='middle'>C-terminal region</text>
+<text x='10.0' y='68' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#59636E' text-anchor='start'>1</text>
+<text x='351.2' y='68' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#59636E' text-anchor='middle'>171 | 172</text>
+<text x='494.9' y='68' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#59636E' text-anchor='middle'>243 | 244</text>
+<text x='744.3' y='68' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#59636E' text-anchor='middle'>368 | 369</text>
+<text x='890.0' y='68' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#59636E' text-anchor='end'>441</text>
+</svg>

@@ -1,0 +1,10 @@
+# Conda environment for the PyMOL tau scripts.
+# Create it with:   conda env create -f environment.yml
+# Then activate:    conda activate pymol-tau
+name: pymol-tau
+channels:
+  - conda-forge
+dependencies:
+  - pymol-open-source=3.1.0   # version used for the published figures
+  - pdb2pqr                   # charges and radii for Figure02b
+  - apbs                      # electrostatic potential for Figure02b

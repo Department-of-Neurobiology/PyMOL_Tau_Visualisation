@@ -178,3 +178,6 @@ cython_debug/
 
 # Proprietary material: local use only, never commit
 private/
+
+# Calculated APBS files (recreated by Figure02b)
+data/apbs/

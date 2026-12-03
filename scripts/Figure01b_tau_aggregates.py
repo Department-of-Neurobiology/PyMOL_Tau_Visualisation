@@ -1,64 +1,89 @@
-# === Define custom colors ===
-set_color pastel_orange = [218/255.0, 118/255.0, 53/255.0]
-set_color pastel_orange_light = [219/255.0, 153/255.0, 90/255.0]
+"""Aggregated tau: paired helical filament of tau from primary age-related
+tauopathy (PART) brain (PDB 7NRQ), shown as cartoon with a semi-transparent
+surface, coloured by tau domain.
 
-set_color good_green = [70/255.0, 124/255.0, 41/255.0]
-set_color good_blue = [35/255.0, 78/255.0, 135/255.0]
-set_color good_blue_light = [150/255.0, 165/255.0, 185/255.0]
+How to run, from inside PyMOL:
+    File > Run Script...  and choose this file
+    or type:  run scripts/Figure01b_tau_aggregates.py
+
+Input:  data/7nrq.cif
+Output: figures/Figure_01b.png (ray-traced, transparent background)
+        or figures/Figure_01b_publication_view.png if USE_PUBLICATION_VIEW is True
+"""
+import os
+from pymol import cmd
+
+# === Options ===
+# False: alternative view (default)
+# True:  view used for the published figure (Translational Psychiatry 2026, Fig. 2)
+USE_PUBLICATION_VIEW = False
 
 # === Paths and files ===
-load C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\20250406_extra_figures_RB\7nrq.cif
+# Repository folder = parent of the 'scripts' folder
+# (PyMOL's 'run' stores the script path in __script__)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(globals().get("__script__") or __file__))
+REPO = os.path.dirname(SCRIPT_DIR)
+STRUCTURE = os.path.join(REPO, "data", "7nrq.cif")
+OUT_DIR = os.path.join(REPO, "figures")
+OUT_PNG = os.path.join(OUT_DIR, "Figure_01b_publication_view.png" if USE_PUBLICATION_VIEW else "Figure_01b.png")
 
-set seq_view, 1
+# === Start from an empty session and define custom colours ===
+cmd.reinitialize()
+cmd.set_color("good_green", [70 / 255.0, 124 / 255.0, 41 / 255.0])
+cmd.set_color("good_blue", [35 / 255.0, 78 / 255.0, 135 / 255.0])
 
-# === Define selections ===
-\ select 7nrq_state1, 7nrq and state 1
+# === Load the structure ===
+cmd.load(STRUCTURE, "fil")
 
-select nterm, resi 1-171
-select PRR, resi 172-243
-select MBR, resi 244-368
-select cterm, resi 369-442
+# === Define tau domains (residue numbers of hTau441) ===
+# The filament core of 7NRQ contains only part of tau, so not every domain is present.
+cmd.select("nterm", "fil and resi 1-171")    # N-terminal region
+cmd.select("PRR", "fil and resi 172-243")    # proline-rich region
+cmd.select("MBR", "fil and resi 244-368")    # microtubule-binding region
+cmd.select("cterm", "fil and resi 369-442")  # C-terminal region
 
-# MBR that is actually shown in state 1 264-326
-# 198-243 1-46
-# 244-368 47-171
-# 369-399 172-202
+# === Apply colours ===
+cmd.color("good_green", "nterm")
+cmd.color("gray80", "PRR")
+cmd.color("good_blue", "MBR")
+cmd.color("gray80", "cterm")
+cmd.deselect()
 
-# === Apply colors ===
-color good_green, nterm
-color gray80, PPR
-color good_blue, MBR
-color gray80, cterm
+# === Representation ===
+cmd.hide("everything")
+cmd.show("cartoon", "fil")
+cmd.show("surface", "fil")
+cmd.set("transparency", 0.5, "fil")
 
-# === General settings ===
-hide everzthing, all
-show cartoon, all
-show surface, all
-set transparency, 0.5, all
+# === Set view ===
+# Publication view: the camera used for Fig. 2 in Bakota et al. (2026),
+# Translational Psychiatry, https://doi.org/10.1038/s41398-026-03947-1
+PUBLICATION_VIEW = (
+    -0.900494874,   -0.378042817,   -0.214923769,
+    -0.318110704,    0.909630179,   -0.267174244,
+     0.296503425,   -0.172219589,   -0.939376652,
+     0.000000000,    0.000000000, -295.096740723,
+   135.331344604,  135.444320679,  145.915649414,
+   210.321807861,  379.871551514,  -20.000000000)
 
-# === Set view, background, etc. ===
-zoom all
-center all   
-zoom all, -60
+# Alternative view (default): publication view turned 90 degrees about x
+ALTERNATIVE_VIEW = (
+    -0.900494814,    0.214923784,   -0.378042817,\
+    -0.318110675,    0.267174214,    0.909630179,\
+     0.296503395,    0.939376652,   -0.172219545,\
+    -0.000080094,    0.000601228, -324.256164551,\
+   131.642333984,  133.896774292,  145.782241821,\
+   239.490997314,  409.040740967,  -20.000000000)
 
-# Aggregates
-set_view (\
-    -0.900494874,   -0.378042817,   -0.214923769,\
-    -0.318110704,    0.909630179,   -0.267174244,\
-     0.296503425,   -0.172219589,   -0.939376652,\
-     0.000000000,    0.000000000, -295.096740723,\
-   135.331344604,  135.444320679,  145.915649414,\
-   210.321807861,  379.871551514,  -20.000000000 )
-   
-# === Render ===
-bg_color white
-set ray_opaque_background, 0
-# or off
-# set antialias, 2
-# set ray_trace_mode, 0
-set ray_trace_fog = 1
-set ambient, 0.3
-set spec_count, 3
-ray 1200, 900
+cmd.set_view(PUBLICATION_VIEW if USE_PUBLICATION_VIEW else ALTERNATIVE_VIEW)
 
-png C:\Users\NITru\OneDrive\Documents\PhD_work\Projects\NT_projects\DONE_projects\done_Review_tau_more_than_cytoskeletal_protein\figures_1_2_tau_structure_with_MT\20250406_extra_figures_RB\Figure_01b.png, dpi=300
+# === Render and save ===
+cmd.bg_color("white")
+cmd.set("ray_opaque_background", 0)  # transparent background in the PNG
+cmd.set("ray_trace_fog", 1)
+cmd.set("ambient", 0.3)
+cmd.set("spec_count", 3)
+os.makedirs(OUT_DIR, exist_ok=True)
+cmd.ray(1200, 900)
+cmd.png(OUT_PNG, dpi=300)
+print("Saved image to", OUT_PNG)
