@@ -175,3 +175,6 @@ cython_debug/
 
 # Proprietary PyMOL sessions: local use only, never commit
 *.pse
+
+# Proprietary material: local use only, never commit
+private/
