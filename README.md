@@ -96,13 +96,29 @@ conda activate pymol-tau
 
 ## How to run
 
-From the repository folder:
+Activate the environment, go to the repository folder and open a script with PyMOL:
 
 ```
+conda activate pymol-tau
+cd path/to/PyMOL_Tau_Visualisation
 pymol scripts/Figure02a_tau_free_domain_colors.py
 ```
 
 or, inside PyMOL, use **File > Run Script…** and choose a script. Each script loads its input from `data/`, sets the camera view, ray-traces the scene with a transparent background and saves a 300 dpi PNG image to `figures/`.
+
+Use `pymol -cq <script>` instead to render without opening the PyMOL window. For large models such as `Figure01a`, which can take several minutes, the run time can be measured as well:
+
+```
+# Windows (PowerShell)
+Measure-Command { pymol -cq scripts/Figure01a_tau_boundMT_domain_colors.py }
+
+# Linux and macOS
+time pymol -cq scripts/Figure01a_tau_boundMT_domain_colors.py
+```
+
+PyMOL also reports the ray-tracing time on its own (`Ray: render time: …`). In `Figure01a`, set `RENDER = True` first; otherwise nothing is rendered.
+
+If open-source PyMOL, pdb2pqr and APBS are already installed in another conda environment, activate that one instead.
 
 ### Options
 

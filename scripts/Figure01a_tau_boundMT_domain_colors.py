@@ -1,6 +1,6 @@
 """Full-length tau (hTau441) bound to a microtubule protofilament, shown as
-surfaces: tau coloured by domain, alpha-tubulin in deep teal and beta-tubulin
-in teal on a pale cyan microtubule (publication view: orange, light orange
+surfaces: tau coloured by domain, alpha-tubulin in plum and beta-tubulin
+in light plum on a thistle microtubule (publication view: orange, light orange
 and light yellow, as in the published figure).
 
 Requires the PyMOL session private/fll_with_moved_free.pse, which contains the
@@ -11,6 +11,11 @@ How to run, from inside PyMOL:
     File > Run Script...  and choose this file
     or type:  run scripts/Figure01a_tau_boundMT_domain_colors.py
 
+To render without the PyMOL window and measure the run time (set RENDER = True
+first), from the repository folder:
+    Windows (PowerShell):  Measure-Command { pymol -cq scripts/Figure01a_tau_boundMT_domain_colors.py }
+    Linux and macOS:       time pymol -cq scripts/Figure01a_tau_boundMT_domain_colors.py
+
 Input:  private/fll_with_moved_free.pse (not in the repository)
 Output: figures/Figure_01a.png (ray-traced, transparent background)
         or figures/Figure_01a_publication_view.png if USE_PUBLICATION_VIEW is True
@@ -19,7 +24,7 @@ import os
 from pymol import cmd
 
 # === Options ===
-# False: alternative view with teal tubulin (default)
+# False: alternative view with plum tubulin (default)
 # True:  view and original orange tubulin colours of the published figure
 #        (Translational Psychiatry 2026, Fig. 2)
 USE_PUBLICATION_VIEW = False
@@ -56,12 +61,15 @@ cmd.set_color("pastel_orange_light", [219 / 255.0, 153 / 255.0, 90 / 255.0])
 cmd.set_color("vanilla", [240 / 255.0, 240 / 255.0, 220 / 255.0])
 cmd.set_color("good_green", [70 / 255.0, 124 / 255.0, 41 / 255.0])
 cmd.set_color("good_blue", [35 / 255.0, 78 / 255.0, 135 / 255.0])
+cmd.set_color("thistle", [239 / 255.0, 203 / 255.0, 237 / 255.0])      # #EFCBED
+cmd.set_color("plum", [214 / 255.0, 143 / 255.0, 217 / 255.0])         # #D68FD9
+cmd.set_color("light_plum", [226 / 255.0, 174 / 255.0, 227 / 255.0])   # #E2AEE3
 
 # Tubulin colours: (rest of the microtubule, alpha-tubulin, beta-tubulin)
 if USE_PUBLICATION_VIEW:
     TUBULIN_COLOURS = ("vanilla", "pastel_orange", "pastel_orange_light")  # original: light yellow, orange, light orange
 else:
-    TUBULIN_COLOURS = ("palecyan", "deepteal", "teal")
+    TUBULIN_COLOURS = ("thistle", "plum", "light_plum")
 BASE_COLOUR, ALPHA_COLOUR, BETA_COLOUR = TUBULIN_COLOURS
 
 # === Representation ===
@@ -111,12 +119,12 @@ PUBLICATION_VIEW = (
 
 # Alternative view (default), different from the published figure
 ALTERNATIVE_VIEW = (
-     0.094219729,    0.105657086,   -0.989929795,
-    -0.034815934,    0.994092464,    0.102788970,
-     0.994939625,    0.024780896,    0.097341299,
-    -0.000890374,   -0.001219359, -737.600585938,
+     0.088001586,    0.103804752,   -0.990697801,
+    -0.033312421,    0.994304478,    0.101224907,
+     0.995560408,    0.024094922,    0.090957999,
+    -0.000890374,   -0.001219359, -794.933776855,
    342.489837646,  449.322814941,  244.551788330,
-   199.115951538, 1275.964965820,  -49.999996185)
+   256.449188232, 1333.298339844,  -49.999996185)
 
 cmd.set_view(PUBLICATION_VIEW if USE_PUBLICATION_VIEW else ALTERNATIVE_VIEW)
 
